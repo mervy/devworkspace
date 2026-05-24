@@ -1,0 +1,49 @@
+{% extends "layouts/base.njk" %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>Projetos</h1>
+    <p>
+      {{ categories | length }} categoria{{ 's' if categories | length != 1 else '' }}
+      &nbsp;·&nbsp;
+      {{ totalProjects }} projeto{{ 's' if totalProjects != 1 else '' }}
+    </p>
+  </div>
+</div>
+
+<div class="container py-5">
+  {% if categories | length %}
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+    {% for cat in categories %}
+    <div class="col">
+      <a href="/c/{{ cat.slug }}" class="card-link">
+        <div class="card h-100">
+          <div class="card-body dashboard-card-body">
+            {% if cat.icon %}
+            <img src="{{ cat.icon }}" alt="{{ cat.name }}" class="dashboard-icon">
+            {% endif %}
+            <h5 class="dashboard-card-title">{{ cat.name }}</h5>
+            {% if cat.description %}
+            <p class="card-text">{{ cat.description }}</p>
+            {% endif %}
+            <div class="card-count">
+              {{ cat.projectCount }} projeto{{ 's' if cat.projectCount != 1 else '' }}
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>Nenhuma categoria encontrada</h3>
+    <p>Execute o scanner para detectar os diretórios do filesystem.</p>
+    <form action="/admin/scan" method="POST" class="mt-4">
+      <button type="submit" class="btn btn-cta">Escanear agora</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

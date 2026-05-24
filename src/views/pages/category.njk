@@ -1,0 +1,87 @@
+{% extends "layouts/base.njk" %}
+
+{% block content %}
+<div class="breadcrumb-bar">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Projetos</a></li>
+        <li class="breadcrumb-item active">{{ category.name }}</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<div class="page-header">
+  <div class="container">
+    {% if category.icon %}
+    <img src="{{ category.icon }}" alt="{{ category.name }}" width="40" height="40"
+         class="mb-3" style="object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2));">
+    {% endif %}
+    <h1>{{ category.name }}</h1>
+    <p>
+      {{ totalProjects }} projeto{{ 's' if totalProjects != 1 else '' }}
+      {% if category.description %}&nbsp;·&nbsp;{{ category.description }}{% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="container py-5">
+  {% if totalProjects %}
+
+    {% for grp in groups %}
+
+      {% if grp.group %}
+      <div class="section-label {% if not loop.first %}mt-5{% endif %}">{{ grp.group }}</div>
+      {% endif %}
+
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-2">
+        {% for project in grp.projects %}
+        <div class="col">
+          <a href="/c/{{ category.slug }}/{{ project.slug }}" class="card-link">
+            <div class="card h-100 {% if project.userStatus == 'arquivado' %}accent-orange{% endif %}">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                  <h5 class="card-title mb-0">{{ project.name }}</h5>
+                  <span class="badge s-{{ project.userStatus }} ms-2 flex-shrink-0">{{ project.userStatus }}</span>
+                </div>
+
+                {% if project.branch %}
+                <div class="mt-1">
+                  <span class="tag">{{ project.branch }}</span>
+                </div>
+                {% endif %}
+
+                {% if project.summary %}
+                <p class="card-text mt-2">{{ project.summary | truncate(110) }}</p>
+                {% endif %}
+
+                {% if project.lastCommitDate %}
+                <div class="commit-info">
+                  <span>{{ project.lastCommitDate | date('dd/MM/yyyy') }}</span>
+                  {% if project.lastCommitMessage %}
+                  <span>·</span>
+                  <span>{{ project.lastCommitMessage | truncate(55) }}</span>
+                  {% endif %}
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+
+    {% endfor %}
+
+  {% else %}
+  <div class="empty-state">
+    <h3>Nenhum projeto encontrado</h3>
+    <p>Nenhum subdiretório foi detectado nesta categoria.</p>
+    <form action="/admin/scan" method="POST" class="mt-4">
+      <button type="submit" class="btn btn-cta">Escanear agora</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

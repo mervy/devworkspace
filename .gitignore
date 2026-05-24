@@ -1,0 +1,4 @@
+node_modules/
+
+# Variáveis de ambiente — use .env-example como referência
+.env
