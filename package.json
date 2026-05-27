@@ -1,5 +1,5 @@
 {
-  "name": "_panel",
+  "name": "devworkspace",
   "version": "1.0.0",
   "description": "Dashboard para gerenciamento e visualização dos projetos do monorepo",
   "type": "module",

@@ -1,4 +1,4 @@
-# ARCHITECTURE.md — _panel
+# ARCHITECTURE.md — DevWorkspace // Gerenciador de Projetos
 
 ## Visão geral
 

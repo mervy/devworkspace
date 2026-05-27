@@ -1,87 +1,198 @@
 {% extends "layouts/base.njk" %}
 
 {% block content %}
+
+{# ── Breadcrumb ── #}
 <div class="breadcrumb-bar">
   <div class="container">
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="/">Projetos</a></li>
-        <li class="breadcrumb-item active">{{ category.name }}</li>
-      </ol>
-    </nav>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/">DevWorkspace</a></li>
+      <li class="breadcrumb-item active">{{ category.name }}</li>
+    </ol>
   </div>
 </div>
 
+{# ── Page header ── #}
+{% set devicon = category.slug | deviconClass %}
 <div class="page-header">
   <div class="container">
-    {% if category.icon %}
-    <img src="{{ category.icon }}" alt="{{ category.name }}" width="40" height="40"
-         class="mb-3" style="object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2));">
-    {% endif %}
-    <h1>{{ category.name }}</h1>
-    <p>
-      {{ totalProjects }} projeto{{ 's' if totalProjects != 1 else '' }}
-      {% if category.description %}&nbsp;·&nbsp;{{ category.description }}{% endif %}
-    </p>
+    <div class="ph-inner">
+      <div class="ph-icon">
+        {% if devicon %}
+        <i class="{{ devicon }} colored"></i>
+        {% elif category.slug == 'static' %}
+        <i class="fa-brands fa-html5" style="color:#e34f26;"></i>
+        {% elif category.slug == 'games' %}
+        <i class="fa-solid fa-gamepad" style="color:var(--purple)"></i>
+        {% elif category.slug == 'api' %}
+        <i class="fa-solid fa-server" style="color:var(--green)"></i>
+        {% elif category.slug == 'mobile' %}
+        <i class="fa-solid fa-mobile-screen" style="color:var(--text-muted)"></i>
+        {% else %}
+        <i class="fa-regular fa-folder-open" style="color:var(--amber)"></i>
+        {% endif %}
+      </div>
+      <div>
+        <h1>{{ category.name }}</h1>
+        <p>
+          {{ totalProjects }} projeto{{ 's' if totalProjects != 1 else '' }}
+          {% if category.description %}&nbsp;·&nbsp;{{ category.description }}{% endif %}
+        </p>
+      </div>
+    </div>
   </div>
 </div>
 
-<div class="container py-5">
+<div class="container" style="padding-top:1.5rem;padding-bottom:3rem;">
+
   {% if totalProjects %}
 
-    {% for grp in groups %}
+  {# ── Filter bar ── #}
+  <div class="filter-bar">
+    <div class="filter-group">
+      <button class="filter-btn active" data-filter="all">Todos</button>
+      <button class="filter-btn" data-filter="ativo">Ativo</button>
+      <button class="filter-btn" data-filter="pausado">Pausado</button>
+      <button class="filter-btn" data-filter="concluído">Concluído</button>
+      <button class="filter-btn" data-filter="arquivado">Arquivado</button>
+    </div>
+    <div class="filter-group">
+      <button class="filter-btn active" data-sort="commit">Recente</button>
+      <button class="filter-btn" data-sort="name">Nome</button>
+    </div>
+    <input type="text" class="search-input" data-search placeholder="Buscar projeto…">
+  </div>
 
-      {% if grp.group %}
-      <div class="section-label {% if not loop.first %}mt-5{% endif %}">{{ grp.group }}</div>
-      {% endif %}
+  {# ── Project cards por grupo ── #}
+  {% for grp in groups %}
+  <div class="group-section" data-group-section>
 
-      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-2">
-        {% for project in grp.projects %}
-        <div class="col">
-          <a href="/c/{{ category.slug }}/{{ project.slug }}" class="card-link">
-            <div class="card h-100 {% if project.userStatus == 'arquivado' %}accent-orange{% endif %}">
-              <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start mb-1">
-                  <h5 class="card-title mb-0">{{ project.name }}</h5>
-                  <span class="badge s-{{ project.userStatus }} ms-2 flex-shrink-0">{{ project.userStatus }}</span>
-                </div>
+    {% if grp.group %}
+    <div class="group-header">
+      <i class="fa-solid fa-folder"></i>
+      {{ grp.group }}
+    </div>
+    {% endif %}
 
-                {% if project.branch %}
-                <div class="mt-1">
-                  <span class="tag">{{ project.branch }}</span>
-                </div>
-                {% endif %}
-
-                {% if project.summary %}
-                <p class="card-text mt-2">{{ project.summary | truncate(110) }}</p>
-                {% endif %}
-
-                {% if project.lastCommitDate %}
-                <div class="commit-info">
-                  <span>{{ project.lastCommitDate | date('dd/MM/yyyy') }}</span>
-                  {% if project.lastCommitMessage %}
-                  <span>·</span>
-                  <span>{{ project.lastCommitMessage | truncate(55) }}</span>
-                  {% endif %}
-                </div>
+    <div class="grid grid-3">
+      {% for project in grp.projects %}
+      <div class="card"
+           data-project-card
+           data-status="{{ project.userStatus }}"
+           data-name="{{ project.name | lower }}"
+           data-commit="{{ project.lastCommitDate }}"
+           onclick="openModal({{ {
+             name: project.name,
+             path: category.name + (('/' + project.group) if project.group else ''),
+             catSlug: category.slug,
+             summary: project.summary,
+             branch: project.branch,
+             lastCommitDate: project.lastCommitDate | date('dd/MM/yyyy HH:mm'),
+             lastCommitMessage: project.lastCommitMessage,
+             lastCommitAuthor: project.lastCommitAuthor,
+             userStatus: project.userStatus,
+             fullPath: project.fullPath,
+             detailUrl: '/c/' + category.slug + '/' + project.slug
+           } | dump | replace("'", "\\'") }})">
+        <div class="proj-card" style="cursor:pointer;">
+          <div class="proj-top">
+            <div class="proj-left">
+              <div class="proj-icon">
+                {% if devicon %}
+                <i class="{{ devicon }} colored"></i>
+                {% elif category.slug == 'static' %}
+                <i class="fa-brands fa-html5" style="color:#e34f26;"></i>
+                {% else %}
+                <i class="fa-regular fa-folder-open" style="color:var(--amber)"></i>
                 {% endif %}
               </div>
+              <div class="proj-info">
+                <span class="proj-path">
+                  {{ category.name }}{% if project.group %}/{{ project.group }}{% endif %}
+                </span>
+                <div class="proj-name">{{ project.name }}</div>
+              </div>
             </div>
-          </a>
-        </div>
-        {% endfor %}
-      </div>
+            <span class="badge s-{{ project.userStatus }}">{{ project.userStatus }}</span>
+          </div>
 
-    {% endfor %}
+          {% if project.summary %}
+          <p class="proj-summary">{{ project.summary }}</p>
+          {% endif %}
+
+          {% if project.branch %}
+          <div class="git-block">
+            <div class="git-row">
+              <span class="git-row-left"><i class="fa-solid fa-code-branch"></i> Branch:</span>
+              <span class="git-branch">{{ project.branch }}</span>
+            </div>
+            {% if project.lastCommitMessage %}
+            <div class="git-row">
+              <span class="git-row-left"><i class="fa-regular fa-comment-dots"></i> Last Commit:</span>
+              <span class="git-msg">{{ project.lastCommitMessage | truncate(45) }}</span>
+            </div>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <div class="proj-footer">
+            {% set createdStr = project.folderCreatedAt | date('dd/MM/yyyy') %}
+            {% if createdStr %}
+            <span><i class="fa-regular fa-calendar" style="margin-right:3px;"></i>{{ createdStr }}</span>
+            {% else %}<span></span>{% endif %}
+            {% if project.lastCommitDate %}
+            <span>{{ project.lastCommitDate | timeAgo }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+  {% endfor %}
+
+  {# Mensagem de nenhum resultado (filtro) #}
+  <div id="no-results" style="display:none;" class="empty-state" style="padding:2rem 0;">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <h3>Nenhum projeto encontrado</h3>
+    <p>Tente outro filtro ou termo de busca.</p>
+  </div>
 
   {% else %}
   <div class="empty-state">
+    <i class="fa-solid fa-folder-open"></i>
     <h3>Nenhum projeto encontrado</h3>
     <p>Nenhum subdiretório foi detectado nesta categoria.</p>
-    <form action="/admin/scan" method="POST" class="mt-4">
-      <button type="submit" class="btn btn-cta">Escanear agora</button>
+    <form action="/admin/scan" method="POST" style="margin-top:1rem;">
+      <button type="submit" class="btn btn-cta">
+        <i class="fa-solid fa-rotate"></i> Escanear agora
+      </button>
     </form>
   </div>
   {% endif %}
+
 </div>
+
+{# ── Modal de detalhes ── #}
+<div class="modal-overlay" id="projectModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title-row">
+        <div class="modal-icon" id="modal-icon"></div>
+        <div>
+          <div class="modal-title" id="modal-name"></div>
+          <div class="modal-path" id="modal-path"></div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-summary" id="modal-summary" style="display:none;"></div>
+      <div class="modal-meta" id="modal-meta"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+</div>
+
 {% endblock %}

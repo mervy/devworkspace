@@ -51,16 +51,13 @@ async function upsertProject(subDir, category, group, foundSlugs) {
   const projectSlug = `${category.slug}-${toSlug(subDir.name)}`;
   foundSlugs.push(projectSlug);
 
-  let folderCreatedAt = null;
-  try {
-    const stat = await fs.stat(subDir.fullPath);
-    folderCreatedAt = stat.birthtime;
-  } catch { /* ignora */ }
-
   const [gitInfo, docsInfo] = await Promise.all([
     getGitInfo(subDir.fullPath),
     getDocsInfo(subDir.fullPath),
   ]);
+
+  // Usa primeiro commit como data de criação; sem git → sem data
+  const folderCreatedAt = gitInfo.firstCommitDate || null;
 
   await Project.findOneAndUpdate(
     { slug: projectSlug },

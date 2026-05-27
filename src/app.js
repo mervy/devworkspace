@@ -14,11 +14,50 @@ const env = nunjucks.configure(config.viewsDir, {
   noCache: config.nodeEnv === 'development',
 });
 
+// Filtro Devicon: slug de categoria → classe CSS do devicon
+const DEVICON_MAP = {
+  'php':        'devicon-php-plain',
+  'javascript': 'devicon-javascript-plain',
+  'python':     'devicon-python-plain',
+  'rust':       'devicon-rust-plain',
+  'go':         'devicon-go-plain',
+  'node':       'devicon-nodejs-plain',
+  'react':      'devicon-react-original',
+  'static':     null,
+  'typescript': 'devicon-typescript-plain',
+  'vue':        'devicon-vuejs-original',
+  'laravel':    'devicon-laravel-plain',
+  'angular':    'devicon-angularjs-plain',
+  'css':        'devicon-css3-plain',
+  'swift':      'devicon-swift-plain',
+  'kotlin':     'devicon-kotlin-plain',
+  'java':       'devicon-java-plain',
+  'csharp':     'devicon-csharp-plain',
+  'games':      null,
+  'api':        null,
+  'mobile':     null,
+};
+env.addFilter('deviconClass', (slug) => DEVICON_MAP[slug] || null);
+
+// Filtro tempo relativo
+env.addFilter('timeAgo', (value) => {
+  if (!value) return '';
+  const d = new Date(value);
+  if (isNaN(d)) return '';
+  const diff = Math.floor((Date.now() - d) / 1000);
+  if (diff < 60) return 'agora';
+  if (diff < 3600) return `há ${Math.floor(diff / 60)}min`;
+  if (diff < 86400) return `há ${Math.floor(diff / 3600)}h`;
+  if (diff < 2592000) return `há ${Math.floor(diff / 86400)} dias`;
+  if (diff < 31536000) return `há ${Math.floor(diff / 2592000)} meses`;
+  return `há ${Math.floor(diff / 31536000)} anos`;
+});
+
 // Filtro de data
 env.addFilter('date', (value, format = 'dd/MM/yyyy') => {
   if (!value) return '';
   const d = new Date(value);
-  if (isNaN(d)) return '';
+  if (isNaN(d) || d.getTime() <= 0) return '';
   const pad = n => String(n).padStart(2, '0');
   return format
     .replace('yyyy', d.getFullYear())

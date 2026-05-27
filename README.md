@@ -1,4 +1,4 @@
-# _panel
+# DevWorkspace // Gerenciador de Projetos
 
 Dashboard web para gerenciamento e visualização de todos os projetos do monorepo.
 

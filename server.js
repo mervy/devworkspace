@@ -7,5 +7,5 @@ await connectDB();
 await scan();
 
 app.listen(config.port, () => {
-  console.log(`[panel] http://localhost:${config.port} [${config.nodeEnv}]`);
+  console.log(`[devworkspace] http://localhost:${config.port} [${config.nodeEnv}]`);
 });
